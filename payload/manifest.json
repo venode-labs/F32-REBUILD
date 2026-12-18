@@ -1,0 +1,59 @@
+[
+  {
+    "path": "F32-Widebody-Studio.html",
+    "size": 16016356,
+    "sha256": "05d2024f34854e9632c3d9464281d7222bd6171815003e438eba2e85ac9ed57b",
+    "parts": [
+      "payload/05d2024f34854e9632c3.00.part",
+      "payload/05d2024f34854e9632c3.01.part"
+    ]
+  },
+  {
+    "path": "F32-Widebody-Studio.pdf",
+    "size": 15434603,
+    "sha256": "6cec11f7df97c7da2658ecca3f11d6a883e3fea9daa54671a52101df5640ed07",
+    "parts": [
+      "payload/6cec11f7df97c7da2658.00.part",
+      "payload/6cec11f7df97c7da2658.01.part"
+    ]
+  },
+  {
+    "path": "Models/Alpine-Wide.glb",
+    "size": 16962396,
+    "sha256": "f9facece024f7bf56ba7c45cb897ead7c4d75eaf1dfed284f2db09e24f170bac",
+    "parts": [
+      "payload/f9facece024f7bf56ba7.00.part",
+      "payload/f9facece024f7bf56ba7.01.part",
+      "payload/f9facece024f7bf56ba7.02.part"
+    ]
+  },
+  {
+    "path": "Models/Maximum.glb",
+    "size": 17942568,
+    "sha256": "a9b9ce43b520059ae6a4d4f0dee24e146dc7650f5233ce5ef600cffaa927b97b",
+    "parts": [
+      "payload/a9b9ce43b520059ae6a4.00.part",
+      "payload/a9b9ce43b520059ae6a4.01.part",
+      "payload/a9b9ce43b520059ae6a4.02.part"
+    ]
+  },
+  {
+    "path": "Models/My-F32.glb",
+    "size": 16908136,
+    "sha256": "3bace7a02e8fb093c6d838628c7488e12bf02b26c9e2cf89db3ca2e1801586e4",
+    "parts": [
+      "payload/3bace7a02e8fb093c6d8.00.part",
+      "payload/3bace7a02e8fb093c6d8.01.part",
+      "payload/3bace7a02e8fb093c6d8.02.part"
+    ]
+  },
+  {
+    "path": "src/geometry.json",
+    "size": 14688371,
+    "sha256": "713cd78fa227a8e59bb286b5f8b593000df6204531715204c75ebc1d8571e10b",
+    "parts": [
+      "payload/713cd78fa227a8e59bb2.00.part",
+      "payload/713cd78fa227a8e59bb2.01.part"
+    ]
+  }
+]

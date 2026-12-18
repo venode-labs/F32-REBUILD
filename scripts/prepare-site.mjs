@@ -1,0 +1,13 @@
+import {mkdirSync,copyFileSync,cpSync,writeFileSync,existsSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+const root = process.cwd(), out = join(root,'dist');
+mkdirSync(out,{recursive:true});
+if (!existsSync('F32-Widebody-Studio.html')) execFileSync('python3',['build.py'],{stdio:'inherit'});
+copyFileSync('F32-Widebody-Studio.html',join(out,'index.html'));
+for (const f of ['F32-Widebody-Studio.pdf','F32-Quote-Pack.pdf','F32-Quote-Pack.zip','F32-Rebuild-Shopping-Guide.html','F32-Parts-Calculator.html']) if(existsSync(f)) copyFileSync(f,join(out,f));
+for(const d of ['Models','Drawings','renders']) if(existsSync(d)) cpSync(d,join(out,d),{recursive:true});
+const esc = s => s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const files = ['F32-Widebody-Studio.pdf','F32-Quote-Pack.pdf','F32-Quote-Pack.zip','F32-Rebuild-Shopping-Guide.html','F32-Parts-Calculator.html',...['Models','Drawings','renders'].filter(d=>existsSync(d)).flatMap(d=>readdirSync(d).map(f=>d+'/'+f))].filter(f=>existsSync(f));
+writeFileSync(join(out,'downloads.html'),'<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F32 rebuild — downloads</title><style>body{background:#101116;color:#f2f2f4;font:16px system-ui;max-width:800px;margin:48px auto;padding:0 20px}a{color:#c1d4ff}li{margin:14px 0}h1{font-weight:600}small{color:#aaa}</style><a href="/">Back to studio</a><h1>F32 rebuild downloads</h1><small>Concept files and sample quote pack. Confirm fitment and repair scope before purchase or fabrication.</small><ul>'+files.map(f=>'<li><a href="/'+encodeURI(f)+'" download>'+esc(f)+'</a></li>').join('')+'</ul></html>');
+console.log('Published', files.length, 'reference files.');

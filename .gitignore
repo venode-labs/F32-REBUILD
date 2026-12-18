@@ -1,0 +1,6 @@
+__pycache__/
+tmp/
+preview.png
+.DS_Store
+
+dist/

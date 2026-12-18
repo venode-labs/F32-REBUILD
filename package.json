@@ -1,0 +1,10 @@
+{
+  "name": "f32-rebuild",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run restore && node scripts/prepare-site.mjs",
+    "restore": "node scripts/restore-assets.mjs"
+  }
+}

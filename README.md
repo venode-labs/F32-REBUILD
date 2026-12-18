@@ -51,3 +51,6 @@ Python render.py regenerates the 22 standard views. The 3D positions use millime
 
 ### Credits
 The car is adapted from [BMW M4 f82 by Black Snow](https://sketchfab.com/3d-models/bmw-m4-f82-8e87379f40fd40dcac0a751e22c1a188) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes include body reshaping, wheel geometry, panel segmentation, paint, lights, aero components and configurable accessories. Preserve attribution if you redistribute the model or imagery. Licence notices for Three.js and Manrope are in src/credits.html. Additional font licences are in src/fonts. This is an independent design study.
+
+### Hosted build
+Run `npm run restore` after cloning to recover the six large original assets from integrity-checked payload chunks. Run `npm run build` to prepare the static `dist/` website. The deployed studio opens at / and the reference files at /downloads.html. The shopping guide and parts calculator are independent pages. Original supplier prices remain a historical snapshot.
