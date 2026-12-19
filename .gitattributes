@@ -1,0 +1,2 @@
+# Asset chunks are byte-exact, even where their contents resemble text.
+payload/*.part -text

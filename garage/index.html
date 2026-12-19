@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111416">
+<meta name="description" content="Explore BMW vehicles in interactive 3D, compare model generations and customise the F32 widebody concept.">
+<title>BMW Model Archive — F32 Studio</title>
+<link rel="stylesheet" href="/garage/style.css">
+<script type="module" src="/garage/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="BMW Model Archive home"><span class="brand-mark">B<span>3</span></span><span>MODEL<br><b>ARCHIVE</b></span></a>
+  <nav class="main-nav" aria-label="Main navigation"><a class="active" href="/">Explore</a><a href="/studio.html">F32 Studio</a><a href="/downloads.html">Downloads</a></nav>
+  <button id="saved" class="head-btn" aria-pressed="false">Saved <span id="saved-count">0</span></button>
+</header>
+<main>
+  <section class="intro"><div><p class="kicker">INDEPENDENT AUTOMOTIVE COLLECTION</p><h1>BMW, in three dimensions.</h1></div><p>Explore road cars, M models, electric vehicles and motorsport. Drag, orbit and inspect detailed creator-built models.</p></section>
+  <section class="feature" aria-label="Selected vehicle">
+    <div class="stage" id="stage">
+      <img id="hero-image" alt="" fetchpriority="high">
+      <div class="stage-top"><span class="stage-label"><i></i> 3D MODEL</span><button class="subtle" id="fullscreen" title="Enter fullscreen">⛶ <span>Fullscreen</span></button></div>
+      <div id="placeholder" class="stage-centre"><button id="load-viewer" class="play"><span aria-hidden="true">▶</span> Explore in 3D</button><span>Interactive viewer · drag to orbit</span></div>
+      <div id="frame-holder" class="frame-holder" hidden></div>
+      <div class="stage-bottom"><span id="viewer-status" role="status">Preview</span><div><button id="reload-viewer" class="subtle" hidden>↻ Reload</button><button id="close-viewer" class="subtle" hidden>Close viewer</button></div></div>
+    </div>
+    <aside class="spec">
+      <p id="series-label" class="kicker">MODEL OVERVIEW</p>
+      <h2 id="model-name">Loading collection…</h2>
+      <div class="model-tags" id="model-tags"></div>
+      <div id="model-description" class="description"></div>
+      <dl class="facts">
+        <div><dt>Creator</dt><dd id="creator">—</dd></div>
+        <div><dt>Mesh faces</dt><dd id="faces">—</dd></div>
+        <div><dt>Vertices</dt><dd id="vertices">—</dd></div>
+        <div><dt>Asset licence</dt><dd id="licence">—</dd></div>
+      </dl>
+      <div class="action-row"><button id="fav-current" class="outline">☆ Save model</button><button id="compare-current" class="outline">＋ Compare</button></div>
+      <a id="source" class="source" target="_blank" rel="noopener noreferrer">View original model ↗</a>
+      <button id="share" class="link-btn">Copy model link</button>
+      <p class="credit-note">3D viewer hosted by Sketchfab. Models belong to their respective creators.</p>
+    </aside>
+  </section>
+  <section class="studio-banner"><img src="/garage/f32.webp" alt="Alpine Wide F32 concept"><div><p class="kicker">YOUR GARAGE</p><h2>F32 rebuild studio</h2><p>Customise paint, bodywork, wheels and lighting. Explore components and manage the rebuild estimate.</p></div><a class="primary" href="/studio.html">Open F32 Studio <span>↗</span></a></section>
+  <section class="collection" aria-labelledby="collection-title">
+    <div class="collection-top"><div><h2 id="collection-title">Model library</h2><span id="result-count" role="status">Loading…</span></div><div class="filters"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search model or chassis" autocomplete="off"></label><label class="select-label"><span>Body</span><select id="body"><option value="">All body types</option></select></label><label class="select-label"><span>Sort</span><select id="sort"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="faces">Mesh detail</option></select></label></div></div>
+    <div id="series-filters" class="tabs" role="group" aria-label="Model series"></div>
+    <div id="cards" class="cards"></div><p id="empty" class="empty" hidden>No models match. <button id="clear" class="link-btn">Clear filters</button></p>
+  </section>
+</main>
+<footer><span>BMW Model Archive · independent enthusiast project</span><span><a href="/studio.html">F32 studio</a> · <a href="/downloads.html">Engineering downloads</a> · <a href="https://sketchfab.com/developers/oembed" target="_blank" rel="noopener noreferrer">Model hosting & credits</a></span></footer>
+<div id="compare-bar" class="compare-bar" hidden><span id="compare-count">0/2 selected</span><div id="compare-names"></div><button id="clear-compare" class="outline">Clear</button><button id="open-compare" class="primary" disabled>Compare models</button></div>
+<dialog id="compare-dialog"><div class="dialog-head"><div><p class="kicker">SIDE BY SIDE</p><h2>Compare models</h2></div><button id="close-compare" class="outline">Close ×</button></div><div id="compare-grid" class="compare-grid"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

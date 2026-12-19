@@ -53,4 +53,10 @@ Python render.py regenerates the 22 standard views. The 3D positions use millime
 The car is adapted from [BMW M4 f82 by Black Snow](https://sketchfab.com/3d-models/bmw-m4-f82-8e87379f40fd40dcac0a751e22c1a188) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes include body reshaping, wheel geometry, panel segmentation, paint, lights, aero components and configurable accessories. Preserve attribution if you redistribute the model or imagery. Licence notices for Three.js and Manrope are in src/credits.html. Additional font licences are in src/fonts. This is an independent design study.
 
 ### Hosted build
-Run `npm run restore` after cloning to recover the six large original assets from integrity-checked payload chunks. Run `npm run build` to prepare the static `dist/` website. The deployed studio opens at / and the reference files at /downloads.html. The shopping guide and parts calculator are independent pages. Original supplier prices remain a historical snapshot.
+Run `npm run restore` after cloning to recover the six large original assets from integrity-checked payload chunks. Run `npm run build` to prepare the static `dist/` website. The deployed BMW Model Archive opens at /, the F32 studio at /studio.html (also /F32-Widebody-Studio.html), and reference files at /downloads.html. The shopping guide and parts calculator are independent pages. Original supplier prices remain a historical snapshot.
+
+### BMW Model Archive
+
+The catalogue is an independent, non-commercial enthusiast collection. Each entry uses an official public Sketchfab embed, with the original creator, source and published asset licence (or viewer-only status), not copied model files. Search by name/chassis, filter by series/body, save models locally, compare two models, and share deep links. The F32 configurator retains its original static build and existing downloads. Model metadata is a curated snapshot; an external model can become unavailable or change independently. No manufacturer specifications or model accuracy are certified.
+
+Run npm run build and serve dist/ with a static HTTP server. The archive requires network access for external previews and viewers; the existing F32 studio remains self-contained.

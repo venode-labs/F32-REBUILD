@@ -4,3 +4,8 @@ preview.png
 .DS_Store
 
 dist/
+
+/F32-Widebody-Studio.html
+/F32-Widebody-Studio.pdf
+/Models/*.glb
+/src/geometry.json
