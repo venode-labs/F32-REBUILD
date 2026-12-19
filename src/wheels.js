@@ -1,10 +1,12 @@
 // Visual fitment in millimetres. Rim size varies independently of the rolling diameter.
 const wheelsDefaults={
-  wheel:0, rim:'#2b2b2d', frontD:19, rearD:19, frontTyre:225, rearTyre:255,
+  wheel:0,frontWheel:0,rearWheel:0, rim:'#2b2b2d', frontD:19, rearD:19, frontTyre:225, rearTyre:255,
   frontOffset:0, rearOffset:0, caliper:'#0073c9', caps:0, badges:0
 };
 const wheelsSchema={'Wheels':[
-  ['wheel','Style','G80 cross-spoke|Split five|Split seven|Five blade'],
+  ['wheel','Shared style','G80 cross-spoke|Split five|Split seven|Five blade|Mesh ten|Motorsport six|Y-spoke'],
+  ['frontWheel','Front design','Follow shared style|G80 cross-spoke|Split five|Split seven|Five blade|Mesh ten|Motorsport six|Y-spoke'],
+  ['rearWheel','Rear design','Follow shared style|G80 cross-spoke|Split five|Split seven|Five blade|Mesh ten|Motorsport six|Y-spoke'],
   ['rim','Rim colour','color'],
   ['frontD','Front rim',18,21,1,'in'],['rearD','Rear rim',18,21,1,'in'],
   ['frontTyre','Front tyre',205,305,1,'mm'],['rearTyre','Rear tyre',225,335,1,'mm'],
@@ -136,10 +138,13 @@ function makeWheels(E,car,byId){
            [134,15,-17,7.9,1.5],[165,23,-13,7.1,1.8],[198,31,-11,7.1,1.4],
            [218,36,-11,7.5,1],[227,38,-12,8.9,1],[233,39,-14,11,.5]]);
       });
-    }else{
+    }else if(style===3){
       array(5,a=>arm(a+tau/10,1,[[51,0,-54,19],[65,0,-49,24,1],[80,1,-42,30,2],
         [118,5,-24,30,3],[168,13,-13,26,4],[203,19,-10,24,3],[223,22,-12,27,1],[235,24,-16,31]]));
     }
+    if(style===4)array(10,a=>{for(const h of [-1,1])arm(a,h,[[48,7,-55,4],[75,12,-44,7],[111,20,-29,6],[158,22,-17,5],[202,15,-10,5],[235,12,-14,8]])});
+    if(style===5)array(6,a=>arm(a,1,[[48,0,-54,13],[72,0,-44,19,1],[105,4,-32,23,2],[160,8,-18,18,1],[207,13,-10,16],[235,18,-14,19]]));
+    if(style===6)array(5,a=>{for(const h of [-1,1])arm(a,h,[[45,1,-54,7],[80,5,-43,11],[112,8,-29,9],[145,18,-18,9,2],[192,36,-12,8,1],[235,48,-14,10]])});
     array(5,a=>{
       const x=60*Math.cos(a),y=60*Math.sin(a);
       e.lathe([[.1,-40,0x121317],[8.5,-40,0x222429],[10,-41,0x3e4046],
@@ -198,13 +203,13 @@ function makeWheels(E,car,byId){
     axles.forEach((axle,i)=>{
       const d=+(i?c.rearD:c.frontD), width=+(i?c.rearTyre:c.frontTyre);
       const outer= +(i?c.rw:c.fw)+902.5+(i?+c.rearOffset:+c.frontOffset);
-      const style=+c.wheel;
+      const style=(i?c.rearWheel:c.frontWheel)?+(i?c.rearWheel:c.frontWheel)-1:+c.wheel;
       if(d!==axle.diameter)sizeTyre(axle.tyre,d);
       if(style!==axle.style||d!==axle.diameter){
         const face=forge(style,d);
         for(const w of axle.pair){
           w.centre.geometry=face;
-          w.centre.name=['G80 cross-spoke','Split five','Split seven','Five blade'][style]+' • forged face';
+          w.centre.name=['G80 cross-spoke','Split five','Split seven','Five blade','Mesh ten','Motorsport six','Y-spoke'][style]+' • forged face';
           w.barrel.name=d+'-inch forged barrel';
         }
         if(axle.face)axle.face.dispose();

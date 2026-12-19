@@ -1,8 +1,8 @@
 // Costing data is deliberately separate from the mesh. Every value is in AUD cents.
 const Costs=(()=>{
  const cat=new Map(partsCatalogue.map(x=>[x.id,x]))
- const slotNames={package:'Body kit',bumper:'Front bar',bonnet:'Bonnet',guard:'Guards',grille:'Kidneys',lip:'Front lip',lamp:'Headlamp',support:'Support',liner:'Arch liner',glass:'Glass',fog:'Fog light',pdc:'Parking',washer:'Washer',washerCap:'Jet cover',skirt:'Skirts',decal:'Sill vinyl',diffuser:'Diffuser',boot:'Spoiler',tips:'Exhaust',tail:'Rear lights',drl:'DRLs',caps:'Wheel caps',badges:'Badges'}
- const groups={'Kits & bumpers':['package','bumper','lip','grille'],'Panels & repair':['bonnet','guard','support','liner','glass','washer','washerCap','pdc'],'Lighting':['lamp','fog','drl','tail'],'Aero & trim':['skirt','decal','diffuser','boot','tips','caps','badges']}
+ const slotNames={package:'Body kit',bumper:'Front bar',bonnet:'Bonnet',guard:'Guards',grille:'Kidneys',lip:'Front lip',lamp:'Headlamp',support:'Support',liner:'Arch liner',glass:'Glass',fog:'Fog light',pdc:'Parking',washer:'Washer',washerCap:'Jet cover',skirt:'Skirts',decal:'Sill vinyl',diffuser:'Diffuser',boot:'Spoiler',tips:'Exhaust',tail:'Rear lights',drl:'DRLs',caps:'Wheel caps',badges:'Badges',rearGuard:'Rear quarter fabrication',wheel:'Wheel package'}
+ const groups={'Kits & bumpers':['package','bumper','lip','grille'],'Panels & repair':['bonnet','guard','rearGuard','support','liner','glass','washer','washerCap','pdc'],'Lighting':['lamp','fog','drl','tail'],'Aero & trim':['skirt','decal','diffuser','boot','tips','caps','badges'],'Wheels':['wheel']}
  const other=['Labour','Paint','Delivery','Import costs','Inspection','Parts','Other']
  const coverage={12:['lip'],34:['lip'],53:['lip'],16:['bonnet','guard','bumper','lip','skirt','diffuser'],20:['bumper','boot','diffuser'],22:['skirt'],23:['skirt','boot'],24:['lip','skirt','boot'],25:['lip','skirt','boot'],26:['bumper'],27:['bumper','lip','boot'],28:['guard','bumper','bonnet','lip','skirt','boot','diffuser'],33:['bumper']}
  const plans=[
@@ -46,8 +46,9 @@ const Costs=(()=>{
    26:{part0:1,nose:2},27:{fw:47.5,rw:72.5,flare:2,nose:2,part0:1,splitter:1,boot:3,rearKit:2,part9:1},
    28:{fw:60,rw:70,part0:1,part1:1,part3:1,part4:1,part9:1,flare:1,vent:3,skirt:3,nose:2,bonnet:2,vents:2,splitter:3,boot:3,diffuser:2,rearKit:2},
    33:{part0:1,nose:1}}
+ Object.assign(productPatch,Object.fromEntries(donorOptions.map(o=>[o.id,o.patch])));
  // Dropping a purchase reuses the fitted part except optional add-ons.
- const reset={lip:{splitter:0},drl:{drl:2},tail:{tailLens:0},caps:{caps:1},badges:{badges:0},boot:{boot:1},guard:{vent:0},bonnet:{bonnet:0,vents:0},bumper:{nose:1},diffuser:{diffuser:1},skirt:{skirt:1,skirtFinish:0},decal:{sillGraphic:2},tips:{exhaust:3,tipSize:94},package:{fw:0,rw:0,flare:0,rearKit:1},grille:{grille:0}}
+ const reset={lip:{splitter:0},drl:{drl:2},tail:{tailLens:0},caps:{caps:1},badges:{badges:0},boot:{boot:1},guard:{vent:0,frontArch:0},rearGuard:{rearArch:0},wheel:{frontWheel:0,rearWheel:0},bonnet:{bonnet:0,vents:0},bumper:{nose:1,frontIntakeWidth:100,frontIntakeHeight:100},diffuser:{diffuser:1},skirt:{skirt:1,skirtFinish:0},decal:{sillGraphic:2},tips:{exhaust:3,tipSize:94},package:{fw:0,rw:0,flare:0,frontArch:0,rearArch:0,rearKit:1},grille:{grille:0}}
  const assigned=rows=>{
   let out={}
   for (const a of [...rows].sort((a,b)=>Number(a.slot==='package')-Number(b.slot==='package')))Object.assign(out,productPatch[a.id]||{})
@@ -73,7 +74,8 @@ const Costs=(()=>{
   const result=[],ids=p.rows.map(x=>x.id),keys=new Set()
   for(const [k,v] of Object.entries(assigned(p.rows)))if(v!==b[k])keys.add(Object.values(schema).flat().find(row=>row[0]===k)?.[1]||k)
   if(keys.size)result.push('Design differs from the selected parts preview for '+[...keys].join(', ')+'. Confirm substitutions before ordering.')
-  if((b.fw||b.rw||b.flare)&&!p.rows.some(x=>[20,21,22,23,24,25,27,28].includes(+x.id)))result.push('Wide arches are shown without a matching flare kit. Price any custom fabrication separately.')
+  if((b.fw||b.rw||b.flare||b.frontArch||b.rearArch)&&!p.rows.some(x=>[20,21,22,23,24,25,27,28].includes(+x.id)||(+x.id>=1000&&['guard','rearGuard'].includes(x.slot))))result.push('Wide arches are shown without a matching flare kit. Price any custom fabrication separately.')
+  if(p.rows.some(x=>+x.id>=1000))result.push('Custom concept items require a fabrication quote. No donor parts or fitment have been confirmed.');
   if(ids.includes('34')&&p.rows.some(x=>x.slot==='grille'))result.push('Confirm whether SY-668 includes both kidney inserts. Remove the separate pair if supplied.')
   if(ids.includes('20'))result.push('F32 fitment is on hold. The LCK title and F36 compatibility table conflict. Verify all four arches, the bumper covers and the quad exhaust.')
   if(ids.some(i=>['20','24','25','27'].includes(i)))result.push('The widths shown are design targets. The supplier has not confirmed these offsets.')

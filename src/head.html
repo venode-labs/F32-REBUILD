@@ -16,6 +16,7 @@ footer{padding:12px 20px;justify-content:space-between;border-top:1px solid var(
 .selectLook{display:none}@media(max-height:575px) and (orientation:landscape){.selectLook{display:block;margin:10px 0 4px;max-width:none;width:100%}}
 @media(min-width:821px) and (max-width:910px){.dock .seg button{padding:0 7px}.dock .cam select{width:96px}.dock .ico.zoom{display:none}}
 REBUILD_CSS
+DONOR_CSS
 </style></head>
 <body>
 <header><h1><strong>F32</strong><span>widebody concept</span></h1>
@@ -28,7 +29,7 @@ REBUILD_CSS
 <div class="dock"><div class="cam"><button id="prev" title="Previous view" data-icon="prev"></button><select id="camera" aria-label="Camera"></select><button id="next" title="Next view" data-icon="next"></button></div><button id="fit" title="Frame car" class="ico" data-icon="fit"></button><div class="gap"></div><button class="ico zoom" id="out" title="Zoom out" data-icon="out"></button><button class="ico zoom" id="in" title="Zoom in" data-icon="in"></button>
 <button class="ico" id="rotate" title="Turntable" data-icon="play"></button><div class="seg"><button id="three">3D</button><button id="two">2D</button><button id="mesh">Mesh</button></div></div>
 <div id="toast" role="status"></div></div><div id="film" aria-label="Build presets"></div></main>
-<aside><nav id="tabs"><button data-tab="Costs">Costs</button><button data-tab="Parts">Parts</button><button data-tab="Paint">Paint</button><button data-tab="Decals">Decals</button><button data-tab="Inspect">Inspect</button></nav><div id="edit"></div><footer><button id="reset" data-icon="reset">Reset look</button><button id="help" data-icon="info">Guide</button>MLOGO</footer></aside></div>
+<aside><nav id="tabs"><button data-tab="Build">Build</button><button data-tab="Parts">Parts</button><button data-tab="Costs">Costs</button><button data-tab="Paint">Paint</button><button data-tab="Decals">Decals</button><button data-tab="Inspect">Inspect</button></nav><div id="edit"></div><footer><button id="reset" data-icon="reset">Reset look</button><button id="help" data-icon="info">Guide</button>MLOGO</footer></aside></div>
 <input type="file" id="file" hidden accept=".json"><input type="file" id="art" hidden accept="image/jpeg,image/png,image/webp"><dialog id="modal"><div class="row"><h3 id="modalTitle"></h3><button class="ico" title="Close" id="close" data-icon="close"></button></div><div id="options"></div><div id="credits" hidden>CREDITS_HERE</div></dialog>
 
 <dialog id="rebuildDesk" aria-labelledby="rdTitle"><div class="rdTop"><div id="rdTitle"></div><button id="rdClose">Close</button></div><div id="rdRoot"></div><div id="rdStatus" role="status"></div></dialog>

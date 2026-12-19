@@ -17,9 +17,11 @@ for(const m of models){
 assert.equal(models[0].uid,'bb7bb241118344e393164cd00fa7681a','Reference model is featured');
 const manifest=JSON.parse(readFileSync('payload/manifest.json','utf8'));
 for(const {path,parts,size,sha256} of manifest){const buf=Buffer.concat(parts.map(p=>readFileSync(p)));assert.equal(buf.length,size,path);assert.equal(createHash('sha256').update(buf).digest('hex'),sha256,path)}
-for(const file of ['index.html','studio.html','F32-Widebody-Studio.html','downloads.html','garage/app.js','garage/style.css','garage/models.json','garage/f32.webp','garage/inter.ttf','garage/inter-bold.ttf','garage/inter-licence.txt','Models/My-F32.glb','F32-Widebody-Studio.pdf','F32-Quote-Pack.pdf','F32-Parts-Calculator.html'])assert(existsSync('dist/'+file),'Missing route: '+file);
+for(const file of ['index.html','studio.html','F32-Widebody-Studio.html','legacy-studio.html','references.html','downloads.html','garage/app.js','garage/style.css','garage/models.json','garage/f32.webp','garage/inter.ttf','garage/inter-bold.ttf','garage/inter-licence.txt','Models/My-F32.glb','F32-Widebody-Studio.pdf','F32-Quote-Pack.pdf','F32-Parts-Calculator.html'])assert(existsSync('dist/'+file),'Missing route: '+file);
 const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
-assert.equal(hash('dist/studio.html'),manifest[0].sha256,'Original studio bytes preserved');
-assert.equal(hash('dist/F32-Widebody-Studio.html'),manifest[0].sha256,'Legacy studio route preserved');
+assert.equal(hash('dist/index.html'),hash('dist/studio.html'),'Homepage is the current F32 studio');
+assert.equal(hash('dist/F32-Widebody-Studio.html'),hash('dist/studio.html'),'Studio file route matches homepage');
+assert.equal(hash('dist/legacy-studio.html'),manifest[0].sha256,'Byte-exact legacy studio rollback route');
+assert(readFileSync('dist/index.html','utf8').includes('data-tab="Build"'),'New Build panel in main studio');
 assert.equal(hash('dist/garage/models.json'),hash('garage/models.json'));
 console.log('PASS: '+models.length+' unique models, series coverage, references, credits, official embed URLs, original asset checksums and static routes.');

@@ -1,5 +1,5 @@
 const sideDefaults={
-  vent:0,ventSize:100,flare:0,flareBand:48,flareDepth:15,skirt:1,skirtReach:42,skirtDrop:22,
+  vent:0,ventSize:100,flare:0,flareBand:48,flareDepth:15,frontArch:0,rearArch:0,frontArchBand:76,rearArchBand:88,frontArchDepth:16,rearArchDepth:20,skirt:1,skirtReach:42,skirtDrop:22,
   skirtFinish:0,sillGraphic:2,roof:0,mirrors:1,aerial:0
 };
 const sideSchema={
@@ -8,10 +8,16 @@ const sideSchema={
     ['ventSize','Breather size',80,110,1,'%',c=>c.vent!==4],
     ['flare','Arch trim','Smooth|Moulded|Riveted|Carbon'],
     ['flareBand','Arch band',30,67,1,'mm',c=>!!c.flare],
-    ['flareDepth','Extra projection',6,35,1,'mm',c=>!!c.flare]
+    ['flareDepth','Extra projection',6,35,1,'mm',c=>!!c.flare],
+    ['frontArch','Front arch profile','Follow shared trim|Flush roll|Sculpted shoulder|Boxed race|GT stepped lip|Bolted overfender|Carbon lip'],
+    ['frontArchBand','Front shoulder blend',30,115,1,'mm',c=>!!c.frontArch],
+    ['frontArchDepth','Front extra depth',3,45,1,'mm',c=>!!c.frontArch],
+    ['rearArch','Rear arch profile','Follow shared trim|Flush roll|Sculpted shoulder|Boxed race|GT stepped lip|Bolted overfender|Carbon lip'],
+    ['rearArchBand','Rear shoulder blend',30,125,1,'mm',c=>!!c.rearArch],
+    ['rearArchDepth','Rear extra depth',3,55,1,'mm',c=>!!c.rearArch]
   ],
   Skirts:[
-    ['skirt','Extension','Stock|Performance|Blade|Track'],
+    ['skirt','Extension','Stock|Performance|Blade|Track|Executive swept|GT stepped'],
     ['skirtFinish','Finish','Satin black|Gloss black|Carbon|Body',c=>!!c.skirt],
     ['skirtReach','Projection',15,100,1,'mm',c=>!!c.skirt],
     ['skirtDrop','Drop',8,55,1,'mm',c=>!!c.skirt],
@@ -229,12 +235,14 @@ function makeSide(E,car,byId){
         let y=116+11*t+7*smooth((t-.82)/.18)-c.skirtDrop*v;
         if(c.skirt===2)y+=max(0,q)*13*smooth((t-.55)/.44);
         if(c.skirt===3)y+=max(0,q)*25*smooth((t-.67)/.29);
+        if(c.skirt===4)y+=max(0,q)*(14*sin(PI*t)-11*smooth((t-.75)/.25));
+        if(c.skirt===5)y+=max(0,q)*(20*smooth((t-.50)/.40)+8*sin(PI*t));
         return [x,y,s*z];
       };
       grid(parent,'Rocker extension',mat,105,profile.length-1,(t,v,i,j)=>point(t,j),s<0);
       for(const t of [0,1])grid(parent,'End cap',mat,1,profile.length-1,(u,v,i,j)=>i?point(t,j):point(t,0),t===1);
-      if(c.skirt===3)grid(parent,'Rear flick',mat,32,6,(t,v,i,j)=>{
-        const [x,y,z]=point(.83+t*.15,6),h=1+106*smooth(t)*smooth((1-t)*12);
+      if(c.skirt===3||c.skirt===5)grid(parent,'Rear flick',mat,32,6,(t,v,i,j)=>{
+        const [x,y,z]=point(.83+t*.15,6),h=1+(c.skirt===5?75:106)*smooth(t)*smooth((1-t)*12);
         const [a,b]=[[0,-6],[0,0],[.88,5],[1,1],[1,-4],[.84,-6],[0,-6]][j];
         return [x-13*a,y+h*a,z+s*(a*h*.17+b)];
       });
@@ -244,30 +252,40 @@ function makeSide(E,car,byId){
   const rearRadius=[404,395,388,382,378,374,372,370,369,369,368,368,367,367,366,365,365,363,362,362,360,360,359,359,360,359,360,360,360,360,360,359,360,360,359,360,361,362,364,367,368,374,382,393,407];
   const flarePaint=Array.from({length:4},()=>bodyPaint.clone());
   function arches(c,slot){
-    if(!c.flare)return;
     for(const s of [1,-1])for(const rear of [false,true]){
+      const style=rear?c.rearArch:c.frontArch;
+      if(!style&&!c.flare)continue;
+      const band=style?(rear?c.rearArchBand:c.frontArchBand):c.flareBand;
+      const projection=style?(rear?c.rearArchDepth:c.frontArchDepth):c.flareDepth;
       const parent=slot(rear?body:panel(s,'guard')),radius=rear?rearRadius:frontRadius;
       const at=surface(rear?[193,221,59]:[s>0?168:165,217,59],s);
-      const mat=c.flare===3?carbon:flarePaint[(s>0?0:2)+Number(rear)];
+      const mat=(style===6||(!style&&c.flare===3))?carbon:flarePaint[(s>0?0:2)+Number(rear)];
       const path=[];
       for(let j=0;j<=(radius.length-1)*3;j++){
         const t=j/3,i=min(radius.length-2,Math.floor(t)),u=t-i,r=lerp(radius[i],radius[i+1],u);
         const angle=(5*t-(rear?15:25))*PI/180,dx=cos(angle),dy=sin(angle),x=(rear?3597:787)+r*dx,y=337+r*dy;
         const z=at(x+dx*6,y+dy*6)||at(x+dx*12,y+dy*12)||path.at(-1)?.z||900;
-        const w=c.flareBand*(.32+.68*smooth(min(j,(radius.length-1)*3-j)/10));
+        const w=band*(.32+.68*smooth(min(j,(radius.length-1)*3-j)/10));
         const outer=at(x+dx*w,y+dy*w)||at(x+dx*(w-6),y+dy*(w-6))||z-12;
         path.push({x,y,dx,dy,z,w,outer});
       }
-      const shape=[[0,-9],[0,0],[.018,.79],[.067,.98],[.14,1],[.31,.94],[.53,.79],[.70,.68],[.82,.54],[.95,.37],[1,.17],[1.018,-5]];
+      const shapes=[
+        [[0,-9],[0,0],[.018,.79],[.067,.98],[.14,1],[.31,.94],[.53,.79],[.70,.68],[.82,.54],[.95,.37],[1,.17],[1.018,-5]],
+        [[0,-6],[0,0],[.035,.55],[.1,.85],[.22,.8],[.45,.48],[.72,.2],[1,0],[1.02,-4]],
+        [[0,-8],[0,.09],[.025,.56],[.12,.95],[.24,1.12],[.40,1.09],[.56,.88],[.73,.48],[.88,.17],[1,0],[1.015,-5]],
+        [[0,-8],[0,0],[.04,.95],[.13,1.1],[.48,1.1],[.57,.98],[.60,.45],[.85,.12],[1,0],[1.015,-6]],
+        [[0,-8],[0,0],[.06,1],[.18,1.05],[.30,.64],[.38,.65],[.50,.9],[.62,.82],[.78,.35],[1,0],[1.015,-5]]
+      ];
+      const shape=shapes[style]||shapes[0];
       function position(i,q,d){
         const {x,y,dx,dy,z,w,outer}=path[i];
         const taper=.37+.63*smooth(min(i,path.length-1-i)/8);
-        const f=w*q,depth=d<0?d:(d*c.flareDepth+1)*taper;
+        const f=w*q,depth=d<0?d:(d*projection+1)*taper;
         return [x+dx*f,y+dy*f,s*(lerp(z,outer,q*q)+depth)];
       }
-      grid(parent,'Overfender',mat,path.length-1,shape.length-1,(t,v,i,j)=>position(i,...shape[j]),s>0);
+      grid(parent,['Overfender','Flush rolled shoulder','Sculpted wide shoulder','Boxed arch shoulder','GT stepped arch','Bolted overfender','Carbon arch'][style],mat,path.length-1,shape.length-1,(t,v,i,j)=>position(i,...shape[j]),s>0);
       for(const i of [0,path.length-1])grid(parent,'Arch return',mat,1,shape.length-1,(t,v,k,j)=>position(i,shape[j][0],k?shape[j][1]:-9));
-      if(c.flare===2){
+      if(style===5||(!style&&c.flare===2)){
         const points=[],tri=[];
         for(let i=6;i<path.length-5;i+=12){
           const [x,y,z]=position(i,.70,.68),rings=[[6,-4],[6,.65],[4.8,1.5],[4.1,2.4],[2.4,2.4],[2.4,-.25],[0,-.25]];
@@ -320,7 +338,7 @@ function makeSide(E,car,byId){
     for(const [m,original] of mirrors)m.material=[m.userData.paintMaterial||original,black,capCarbon,black,capCarbon][c.mirrors];
     fin.visible=c.aerial!==3;fin.material=[fin.userData.paintMaterial||originalFin,black,capCarbon,black][c.aerial];
     rebuild('Breathers',[c.fw,c.vent,c.ventSize].join(),slot=>vents(c,slot));
-    rebuild('Overfenders',[c.fw,c.rw,c.flare,c.flareDepth,c.flareBand].join(),slot=>arches(c,slot));
+    rebuild('Overfenders',[c.fw,c.rw,c.flare,c.flareDepth,c.flareBand,c.frontArch,c.rearArch,c.frontArchBand,c.rearArchBand,c.frontArchDepth,c.rearArchDepth].join(),slot=>arches(c,slot));
     rebuild('Side skirts',[c.fw,c.rw,c.skirt,c.skirtReach,c.skirtDrop,c.skirtFinish,c.sillGraphic].join(),slot=>sills(c,slot));
     rebuild('Roof and mirrors',[c.roof,c.mirrors].join(),slot=>canopy(c,slot));
   };

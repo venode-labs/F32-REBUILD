@@ -11,6 +11,7 @@ pg.on('pageerror',lambda e:errors.append(str(e)))
 pg.set_default_timeout(120000)
 ev=pg.evaluate
 click=lambda x:pg.locator(x).click()
+click('[data-tab=Costs]')
 def check(selector):
     assert ev("s=>{const x=document.querySelector(s);return x.scrollWidth<=x.clientWidth+2}",selector),selector
 def img(name):
@@ -40,7 +41,7 @@ try:
        Project.validate(data)
      }
      return partsCatalogue.length
-    }''')==58
+    }''')==130
     for selector in ['body','#edit','aside']:check(selector)
     img('qa-phone')
     print('PASS prices, catalogue, plans, mobile sizing')

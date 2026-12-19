@@ -58,3 +58,6 @@ const partsCatalogue=[
   {"id":"57","label":"Twin-slat kidneys","vendor":"Alibaba","url":"https://www.alibaba.com/product-detail/4-Series-F32-Gloss-Black-Double_1601200364574.html","note":"US$9.58–15.98 (A$14.96–24.96). Low end used. Minimum one. Confirm price for one pair, clip pattern and grille quantity.","category":"Front repair","unit":1496,"slot":"grille","liveOrder":false},
   {"id":"58","label":"MP-style ABS front lip","vendor":"Alibaba","url":"https://www.alibaba.com/product-detail/High-Quality-ABS-Plastic-Front-Lip_1601469231410.html","note":"A$36.52–80.34 (EUR 21.90–48.17). MOQ 1. Gloss ABS. Confirm the M Sport bumper profile, complete blade and single-set price. A front lip is included in SY-668.","category":"Exterior trim","unit":null,"slot":"lip","liveOrder":false}
 ];
+
+// Concept parts are unpriced RFQ options, not supplier listings.
+partsCatalogue.push(...donorCatalogue);

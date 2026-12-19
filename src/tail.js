@@ -13,8 +13,8 @@ const tailSchema = {
     ['wingAngle','Wing angle',-5,22,1,'°',c=>c.boot===3]
   ],
   Rear:[
-    ['rearKit','Bumper','Standard|Sport|Track'],
-    ['diffuser','Diffuser','Standard|Carbon|Race|Gloss black quad'],
+    ['rearKit','Bumper','Standard|Sport|Track|Executive sculpted|Competition side vent|GT boxed'],
+    ['diffuser','Diffuser','Standard|Carbon|Race|Gloss black quad|Deep seven-strake|Street twin-channel'],
     ['finDepth','Fin depth',20,105,5,'mm',c=>c.diffuser!==0],
     ['exhaust','Exhaust','Off|Twin left|Dual round|Quad round|Quad oval'],
     ['tipFinish','Tip finish','Chrome|Black|Titanium|Carbon',c=>!!c.exhaust],
@@ -198,7 +198,7 @@ function makeTail(E,car,byId){
     return list;
   }
   function valance(c){
-    const race=c.diffuser===2,gloss=c.diffuser===3;
+    const race=c.diffuser===2||c.diffuser===4,gloss=c.diffuser===3;
     const ports=outlets(c,false);
     const shell=gloss?piano:c.diffuser?carbon:black;
     const crown=[[0,4634,381],[100,4631,381],[200,4628,380],[270,4622,379],[330,4616,378],[378,4609,375],[400,4603,369],[416,4596,362],[440,4585,340],[475,4551,289],[500,4503,272]];
@@ -218,29 +218,29 @@ function makeTail(E,car,byId){
     loft(rear,'Inset backing',shadow,span(20,-495,495),z=>[[4448,380,z],[4448,225,z],[4378,208,z]]);
     const half=c.exhaust?c.tipPos-(c.exhaust===2?0:c.tipSize/2+5)-c.tipSize/2-23:365;
     if(c.diffuser){
-      const run=race?4672:gloss?4644:4628;
+      const run=c.diffuser===4?4690:race?4672:gloss?4644:c.diffuser===5?4640:4628;
       loft(rear,'Lower diffuser blade',shell,span(20,-half,half),z=>{
         const curve=17*(z/half)**2;
         return [[4310,188],[4450,200],[run-12,225+curve],[run,224+curve],[run+2,218+curve],[run-5,214+curve],[4450,183],[4310,173]].map(([x,y])=>[x,y,z]);
       },true,true);
-      const n=race?6:gloss?5:4;
+      const n=c.diffuser===4?7:c.diffuser===5?2:race?6:gloss?5:4;
       for(const z of span(n-1,-half+4,half-4)){
         const x=run+6+abs(z/half)*15,h=223-c.finDepth;
         plate(rear,'Diffuser strake',gloss?piano:satin,[[4302,198],[4470,246],[4580,271],[x,222],[x-23,h+19],[x-55,h],[4471,h+3],[4320,154]],z,7,1.2);
       }
     }
     if(c.rearKit){
-      const track=c.rearKit===2;
+      const track=c.rearKit===2||c.rearKit===5,executive=c.rearKit===3,competition=c.rearKit===4;
       const outline=[[468,4557,270,0],[500,4544,267,0],[550,4528,265,.01],[620,4505,263,.025],[685,4485,259,.05],[735,4460,257,.07],[772,4423,257,.1],[803,4368,253,.18],[838,4269,242,.32],[862,4140,227,.5],[887,4035,215,.65],[899,3990,211,.73]];
       for(const dir of [-1,1]){
         loft(rear,'Rear corner extension',gloss?piano:satin,outline,([z,x,y,f])=>{
-          const zz=z+(c.rw-72.5)*f,depth=track?55:26;
+          const zz=z+(c.rw-72.5)*f,depth=c.rearKit===5?73:track?55:competition?43:executive?34:26;
           const lean=(z-455)/427;
-          const flare=(track?42:24)*lean;
+          const flare=(c.rearKit===5?58:track?42:competition?37:executive?34:24)*lean;
           return [[-100,6,-35],[-27,8,-13],[3,8,1],[9,1,5],[10,-depth+10,flare],[13,-depth+7,flare+4],[13,-depth,flare+4],[7,-depth-2,flare],[-38,-depth-3,-22],[-50,-depth+5,-40]].map(([u,v,w])=>[x+u,y+v,dir*(zz+w)]);
         },true,true);
-        if(track)loft(rear,'Corner winglets',satin,outline.slice(4,10),([z,x,y,f])=>{
-          const zz=z+(c.rw-72.5)*f,top=102*Math.sin((z-685)*PI/184);
+        if(track||competition)loft(rear,'Corner winglets',satin,outline.slice(4,10),([z,x,y,f])=>{
+          const zz=z+(c.rw-72.5)*f,top=(competition?68:c.rearKit===5?124:102)*Math.sin((z-685)*PI/184);
           return [[-35,-31,-17],[4,top,6],[10,top+1,12],[22,-37,33],[18,-42,27]].map(([u,v,w])=>[x+u,y+v,dir*(zz+w)]);
         },true,true);
       }

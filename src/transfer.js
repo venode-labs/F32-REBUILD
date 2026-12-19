@@ -26,7 +26,7 @@ function readBuild(obj){
   }
   record(obj,['edition','build'],'file');
   check(obj.edition===3,'edition');
-  const b={caps:0,badges:0,...obj.build},fields=Object.values(schema).flat();
+  const b={caps:0,badges:0,frontArch:0,rearArch:0,frontArchBand:76,rearArchBand:88,frontArchDepth:16,rearArchDepth:20,frontIntakeWidth:100,frontIntakeHeight:100,frontWheel:0,rearWheel:0,...obj.build},fields=Object.values(schema).flat();
   record(b,['look','tint','paints','decals',...fields.map(f=>f[0])],'settings');
   number(b.look,0,sets.length-1,'look',1);
   number(b.tint,0,100,'tint');

@@ -1,14 +1,16 @@
-const noseDefaults={nose:1,grille:0,splitter:1,reach:65,canards:0,drl:1,bonnet:0,vents:0};
+const noseDefaults={nose:1,grille:0,splitter:1,reach:65,canards:0,drl:1,bonnet:0,vents:0,frontIntakeWidth:100,frontIntakeHeight:100};
 const noseSchema={
  Front:[
-  ['nose','Bumper','Standard|M aero|GT|M-Tech'],
+  ['nose','Bumper','Standard|M aero|GT|M-Tech|Executive wide inlet|Angular competition|GT track mouth'],
+  ['frontIntakeWidth','Intake span',82,118,1,'%',c=>c.nose>=4],
+  ['frontIntakeHeight','Intake height',80,118,1,'%',c=>c.nose>=4],
   ['grille','Kidneys','Black|Chrome|Satin twin|Carbon'],
   ['splitter','Splitter','None|Carbon|Painted|Track|Gloss black'],
   ['reach','Extension',5,150,1,'mm',c=>!!c.splitter],
   ['canards','Canards','None|Single|Double'],
   ['drl','Daytime lights','Off|Yellow|White|Amber|Ice blue']
  ],
- Bonnet:[['bonnet','Profile','Standard|Power dome|Sculpted'],['vents','Vents','None|Twin|Louvres|Centre']]
+ Bonnet:[['bonnet','Profile','Standard|Power dome|Sculpted|Wide shoulder ridge|Track centre ridge'],['vents','Vents','None|Twin|Louvres|Centre|Wide extractors']]
 };
 function makeNose(E,car,byId){
  const {max,min,abs,sin,cos,PI}=Math;
@@ -61,6 +63,8 @@ function makeNose(E,car,byId){
   const a=abs(z),end=smooth((1180-x)/355),start=smooth((x-280)/370);
   if(mode===1)return 52*start*end*smooth((290+.118*(x-380)-a)/248);
   if(mode===2)return start*end*(31*Math.exp(-(((a-210-.19*(x-470))/101)**2))*smooth((620-a)/150));
+  if(mode===3)return start*end*(27*Math.exp(-(((a-345-.12*(x-470))/125)**2))+15*Math.exp(-((a/240)**2)))*smooth((650-a)/120);
+  if(mode===4)return start*end*(62*Math.exp(-((a/146)**4))+16*Math.exp(-(((a-280)/90)**2)))*smooth((630-a)/130);
   return 0
  }
  function profile(mode){
@@ -96,10 +100,10 @@ function makeNose(E,car,byId){
  function extract(mode){
   clear(vent);if(!mode)return;
   for(const side of mode===3?[0]:[-1,1]){
-   const l=[0,327,402,215][mode],start=[0,526,455,405][mode],count=[0,3,7,3][mode];
+   const l=[0,327,402,215,390][mode],start=[0,526,455,405,462][mode],count=[0,3,7,3,5][mode];
    function point(q,r,h){
     const x=start+l*q+11*r*r*(1-q),c=side*(296+85*q),
-     z=c+r*(side?(68+21*q):(238+35*q))*(1-.14*Math.pow(abs(2*q-1),10));
+     z=c+r*(side?(mode===4?94+28*q:68+21*q):(238+35*q))*(1-.14*Math.pow(abs(2*q-1),10));
     return [x,height(x,z)+h,z]
    }
    skin(vent,cavity,36,28,(q,r)=>point(q,r*2-1,3.8));
@@ -123,12 +127,12 @@ function makeNose(E,car,byId){
    for(let i=0;i<base.length;i+=3){
     const x=base[i],y=base[i+1],z=abs(base[i+2]),fall=smooth((510-y)/142)*smooth((y-145)/82)*smooth((895-z)/160);
     const side=smooth((z-335)/180);
-    p.array[i]=x+(mode===2?-24*fall*(1-side*.4):mode===3?fall*(9-20*side):0);
-    p.array[i+1]=y+fall*(mode===0?side*(280-y)*.39:mode===2?(y-235)*.21:mode===3?side*(268-y)*.16:0)
+    p.array[i]=x+(mode===2?-24*fall*(1-side*.4):mode===3?fall*(9-20*side):mode===4?-15*fall*(.75+side*.25):mode===5?-22*fall*side:mode===6?-34*fall*(.8+.2*side):0);
+    p.array[i+1]=y+fall*(mode===0?side*(280-y)*.39:mode===2?(y-235)*.21:mode===3?side*(268-y)*.16:mode===4?side*(273-y)*.26:mode===5?(y-260)*.19:mode===6?(y-225)*.30:0)
    }
    p.needsUpdate=true;geo.boundingSphere=geo.boundingBox=null
   }
-  intake.material=mode===0||mode===3?body:originalLipMat
+  intake.material=mode===0||mode===3||mode===4?body:originalLipMat
  }
  function airGuides(c){
   clear(air);const dw=c.fw-47.5;
@@ -174,6 +178,32 @@ function makeNose(E,car,byId){
       return front(z,264+rad*sin(q*2*PI),arc(z)+dx-9)
      })
     }
+   }
+   if(c.nose>=4){
+    // Native F32-width intake treatments: separate apertures and blades, not donor bumper meshes.
+    const mode=c.nose,arc=z=>81+.32*(z-425)+.00032*(z-425)**2;
+    const centre=mode===4?620:mode===5?637:605;
+    const wide=(mode===4?161:mode===5?143:174)*c.frontIntakeWidth/100;
+    const high=(mode===4?59:mode===5?69:76)*c.frontIntakeHeight/100;
+    const cy=mode===6?259:270,expo=mode===4?.58:mode===5?.46:.65;
+    const sp=(x,p)=>Math.sign(x)*Math.pow(Math.abs(x),p);
+    const uv=(q)=>{const a=2*PI*q;const dz=sp(cos(a),expo),dy=sp(sin(a),expo);return [dz,dy]};
+    skin(air,cavity,48,10,(q,r)=>{const [dz,dy]=uv(q),z=centre+dz*wide*r,y=cy+dy*high*r;return front(z,y,arc(z)+6)});
+    const edge=[[.82,5],[.89,-7],[.96,-10],[1.02,-6],[1.05,5],[1.01,19]];
+    skin(air,mode===6?carbon:gloss,64,edge.length-1,(q,r,i,j)=>{
+      const [dz,dy]=uv(q),[k,dx]=edge[j],z=centre+dz*wide*k,y=cy+dy*high*k;
+      return front(z,y,arc(z)+dx);
+    }).name='Custom wide inlet surround';
+    for(const level of (mode===4?[-.40,.25]:mode===5?[0]:[-.45,0,.45])){
+      skin(air,mode===4?graphite:carbon,36,5,(q,r,i,j)=>{
+        const z=centre+(2*q-1)*wide*.79,y=cy+level*high+(mode===5?13*(2*q-1):3*Math.sin(q*PI));
+        return front(z,y+[-4,-4,4,5,0,-4][j],arc(z)+[16,-7,-8,0,15,16][j]);
+      }).name='Intake cross vane';
+    }
+    if(mode===5||mode===6)skin(air,carbon,28,6,(q,r,i,j)=>{
+      const z=centre+wide*.92+(mode===6?19:12)*q;
+      return front(z,cy-high*.84+high*1.68*q+[-4,0,3,5,0,-4,-4][j],arc(z)+[14,1,-10,-8,1,14,14][j]);
+    }).name='Outer aero blade';
    }
    for(let level=0;level<c.canards;level++){
     const sec=[[0,0],[.75,.2],[.963,.72],[.998,.955],[1,.92],[.98,.67],[.74,.16],[0,-.04],[0,0]];
@@ -224,7 +254,7 @@ function makeNose(E,car,byId){
   if(c.nose!==prev.nose)shapeBumper(c.nose);
   if(c.bonnet!==prev.bonnet)profile(c.bonnet);
   if(c.bonnet!==prev.bonnet||c.vents!==prev.vents)extract(c.vents);
-  if(width||c.canards!==prev.canards||c.nose!==prev.nose)airGuides(c);
+  if(width||c.canards!==prev.canards||c.nose!==prev.nose||c.frontIntakeWidth!==prev.frontIntakeWidth||c.frontIntakeHeight!==prev.frontIntakeHeight)airGuides(c);
   if(width||c.reach!==prev.reach||c.splitter!==prev.splitter)extension(c);
   prev={fw:c.fw,...Object.fromEntries(Object.keys(noseDefaults).map(k=>[k,c[k]]))}
  }

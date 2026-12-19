@@ -218,5 +218,6 @@ const Rebuild=(()=>{
   el('car').style.display='none'
   ui()
  }
- return {init,top,sidebar,quotes,ledger,openFile,fallback,catalogue,shots}
+ function openConcept(id){const existing=rows().find(x=>x.id===id);editor(existing||Costs.standard(id))}
+ return {init,top,sidebar,quotes,ledger,openFile,fallback,catalogue,shots,openConcept}
 })()

@@ -7,7 +7,7 @@ def launch(w=1440,h=880,touch=False):
  pg=br.new_page(viewport=dict(width=w,height=h),has_touch=touch,is_mobile=touch)
  pg.on('pageerror',lambda e:print('ERROR',str(e)[:400]))
  pg.on('console',lambda m:print(m.type,m.text[:310]) if m.type in ('error','warning') else None)
- pg.goto(Path('F32-Widebody-Studio.html').absolute().as_uri(),wait_until='load')
+ pg.goto((Path('dist/studio.html') if Path('dist/studio.html').exists() else Path('F32-Widebody-Studio.html')).absolute().as_uri(),wait_until='load')
  for i in range(900):
   if pg.evaluate('window.ready || window.failure'):break
   pg.wait_for_timeout(100)

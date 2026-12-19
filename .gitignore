@@ -9,3 +9,5 @@ dist/
 /F32-Widebody-Studio.pdf
 /Models/*.glb
 /src/geometry.json
+
+node_modules/
